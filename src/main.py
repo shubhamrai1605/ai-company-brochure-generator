@@ -6,6 +6,11 @@ from IPython.display import Markdown, display, update_display
 from scraper import fetch_website_links, fetch_website_contents
 from openai import OpenAI
 
+import gradio as gr 
+
+ollama_url = "http://localhost:11434/v1"
+
+
 load_dotenv(override=True)
 api_key = os.getenv('OPENAI_API_KEY')
 
@@ -16,6 +21,7 @@ else:
     
 MODEL = 'gpt-5-nano'
 openai = OpenAI()
+ollama = OpenAI(api_key="ollama", base_url=ollama_url)
 
 link_system_prompt = """
 You are provided with a list of links found on a webpage.
@@ -51,6 +57,12 @@ Links (some might be relative links):
     links = fetch_website_links(url)
     user_prompt += "\n".join(links)
     return user_prompt
+
+system_message_byPrompt = """
+You are an assistant that analyzes the contents of a company website landing page
+and creates a short brochure about the company for prospective customers, investors and recruits.
+Respond in markdown without code blocks.
+"""
 
 def get_brochure_user_prompt(company_name, url):
     user_prompt = f"""
@@ -95,8 +107,112 @@ def create_brochure(company_name, url):
         ],
     )
     result = response.choices[0].message.content
-    with open("output/output.md", "w", encoding="utf-8") as f:
-        f.write(result)
-    print("Output saved to output.md")
+    # with open("output/output.md", "w", encoding="utf-8") as f:
+    #     f.write(result)
+    # print("Output saved to output.md")
 
-create_brochure("IDEMIA", "https://www.idemia.com")
+def stream_ollama(company_name, url):
+    messages = [
+        {"role": "system", "content": brochure_system_prompt},
+        {"role": "user", "content": get_brochure_user_prompt(company_name, url)}
+    ]
+    stream = ollama.chat.completions.create(
+        model = 'llama3.2:1b',
+        messages = messages,
+        stream = True
+    )
+    result = ""
+    for chunk in stream:
+        result += chunk.choices[0].delta.content or ""
+        yield result
+
+def stream_ollama_byPrompt(prompt):
+    messages = [
+        {"role": "system", "content": system_message_byPrompt},
+        {"role": "user", "content": prompt}
+    ]
+    stream = ollama.chat.completions.create(
+        model = 'llama3.2:1b',
+        messages = messages,
+        stream = True
+    )
+    result = ""
+    for chunk in stream:
+        result += chunk.choices[0].delta.content or ""
+        yield result
+
+def stream_gpt(company_name, url):
+    messages = [
+        {"role": "system", "content": brochure_system_prompt},
+        {"role": "user", "content": get_brochure_user_prompt(company_name, url)}
+      ]
+    stream = openai.chat.completions.create(
+        model='gpt-4.1-mini',
+        messages=messages,
+        stream=True
+    )
+    result = ""
+    for chunk in stream:
+        result += chunk.choices[0].delta.content or ""
+        yield result
+
+def stream_gpt_byPrompt(prompt):
+    messages = [
+        {"role": "system", "content": system_message_byPrompt},
+        {"role": "user", "content": prompt}
+      ]
+    stream = openai.chat.completions.create(
+        model='gpt-4.1-mini',
+        messages=messages,
+        stream=True
+    )
+    result = ""
+    for chunk in stream:
+        result += chunk.choices[0].delta.content or ""
+        yield result
+
+def stream_brochure(company_name, url, model):
+    yield ""
+    # prompt = f"Please generate a company brochure for {company_name}. Here is their landing page:\n"
+    # prompt += fetch_website_contents(url)
+    if model=="GPT":
+        result = stream_gpt(company_name, url)
+    elif model=="llama":
+        result = stream_ollama(company_name, url)
+    else:
+        raise ValueError("Unknown model")
+    yield from result
+
+def stream_brochure_byPrompt(company_name, url, model):
+    yield ""
+    prompt = f"Please generate a company brochure for {company_name}. Here is their landing page:\n"
+    prompt += fetch_website_contents(url)
+    if model=="GPT":
+        result = stream_gpt_byPrompt(prompt)
+    elif model=="llama":
+        result = stream_ollama_byPrompt(prompt)
+    else:
+        raise ValueError("Unknown model")
+    yield from result
+
+name_input = gr.Textbox(label="Company name:")
+url_input = gr.Textbox(label="Landing page URL including http:// or https://")
+model_selector = gr.Dropdown(["GPT", "llama"], label="Select model", value="GPT")
+message_output = gr.Markdown(label="Response:")
+
+view = gr.Interface(
+    # fn=stream_brochure,
+    fn=stream_brochure_byPrompt,
+    title="Brochure Generator", 
+    inputs=[name_input, url_input, model_selector], 
+    outputs=[message_output], 
+    examples=[
+            ["Hugging Face", "https://huggingface.co", "GPT"],
+            ["Edward Donner", "https://edwarddonner.com", "llama"],
+            ["Idemia", "https://www.idemia.com", "llama"]
+        ], 
+    flagging_mode="never",
+    )
+view.launch()
+
+# create_brochure("IDEMIA", "https://www.idemia.com")
