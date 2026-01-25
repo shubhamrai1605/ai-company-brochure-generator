@@ -1,4 +1,4 @@
-🚀 AI Company Brochure Generator
+# 🚀 AI Company Brochure Generator
 
 An AI-powered web application that automatically generates structured marketing brochures for companies using their public website.
 
@@ -12,7 +12,7 @@ Potential Recruits
 
 Instead of producing static files, the system now delivers live, streaming AI-generated brochures directly in the browser UI.
 
-✨ Key Features
+# ✨ Key Features
 
 🌐 Website Understanding – Analyzes company website content
 
@@ -30,7 +30,7 @@ LLaMA (Local open-source model via Ollama)
 
 📄 Markdown-formatted Output ready for copy, HTML conversion, or PDF export
 
-🧠 How It Works
+# 🧠 How It Works
 
 User Inputs
 
@@ -54,7 +54,7 @@ Live Generation
 
 The brochure appears progressively in the browser via streaming
 
-🛠 Tech Stack
+# 🛠 Tech Stack
 
 Python
 
@@ -68,9 +68,9 @@ dotenv – API key management
 
 Requests / BeautifulSoup – Website content fetching
 
-▶️ Running the Project
+# ▶️ Running the Project
 1️⃣ Clone the Repository
-git clone https://github.com/your-username/ai-company-brochure-generator.git
+git clone https://github.com/shubhamrai1605/ai-company-brochure-generator.git
 cd ai-company-brochure-generator
 
 2️⃣ Install Dependencies
