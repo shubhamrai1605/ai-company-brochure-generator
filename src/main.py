@@ -213,6 +213,6 @@ view = gr.Interface(
         ], 
     flagging_mode="never",
     )
-view.launch()
+view.launch(inbrowser=True)
 
 # create_brochure("IDEMIA", "https://www.idemia.com")
