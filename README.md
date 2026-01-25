@@ -1,61 +1,100 @@
-# AI Company Brochure Generator
+🚀 AI Company Brochure Generator
 
-An AI-powered system that automatically generates structured marketing brochures for companies using their public website.
+An AI-powered web application that automatically generates structured marketing brochures for companies using their public website.
 
-This tool is designed to create audience-specific brochures for:
-- Prospective clients
-- Investors
-- Potential recruits
+This tool creates audience-specific brochures tailored for:
 
-By combining web scraping with large language models, the system converts unstructured website content into a clean, professional brochure.
+Prospective Clients
 
----
+Investors
 
-## 🚀 Features
+Potential Recruits
 
-- Autonomous discovery of relevant company pages (About, Careers, etc.)
-- AI-driven content synthesis from multiple web pages
-- One-shot prompting for brochure generation
-- Clean Markdown output ready for HTML/PDF conversion
-- Real-world company support (not demo data)
+Instead of producing static files, the system now delivers live, streaming AI-generated brochures directly in the browser UI.
 
----
+✨ Key Features
 
-## 🧠 How It Works
+🌐 Website Understanding – Analyzes company website content
 
-1. User provides:
-   - Company name
-   - Primary website URL
-2. The system:
-   - Scrapes the landing page
-   - Extracts all website links
-   - Uses AI to select brochure-relevant pages
-   - Fetches and analyzes content from selected pages
-3. A final AI pass generates a structured marketing brochure covering:
-   - Company overview
-   - Business segments
-   - Technologies
-   - Customers
-   - Culture & careers
+🤖 AI-Powered Brochure Writing – Generates professional, structured brochures
 
----
+⚡ Live Streaming Output – Watch the brochure being generated in real time
 
-## 🛠 Tech Stack
+🎛 Multi-Model Support
 
-- Python
-- OpenAI API
-- BeautifulSoup (Web scraping)
-- Requests
-- dotenv
+GPT (Cloud-based via OpenAI API)
 
----
+LLaMA (Local open-source model via Ollama)
 
-## 📂 Project Structure
-ai-company-brochure-generator/
-├── src/
-│ ├── main.py
-│ └── scraper.py
-│── output.md
-├── .env
-├── .gitignore
-├── README.md
+🖥 Interactive Web Interface built using Gradio
+
+📄 Markdown-formatted Output ready for copy, HTML conversion, or PDF export
+
+🧠 How It Works
+
+User Inputs
+
+Company Name
+
+Company Website URL
+
+Preferred Model (GPT or LLaMA)
+
+Content Collection
+
+Fetches website content from the provided URL
+
+AI Processing
+
+The selected LLM analyzes the content
+
+Synthesizes a structured marketing brochure
+
+Live Generation
+
+The brochure appears progressively in the browser via streaming
+
+🛠 Tech Stack
+
+Python
+
+Gradio – Web UI
+
+OpenAI API – GPT model access
+
+Ollama – Local LLaMA model serving
+
+dotenv – API key management
+
+Requests / BeautifulSoup – Website content fetching
+
+▶️ Running the Project
+1️⃣ Clone the Repository
+git clone https://github.com/your-username/ai-company-brochure-generator.git
+cd ai-company-brochure-generator
+
+2️⃣ Install Dependencies
+pip install -r requirements.txt
+
+3️⃣ Set Environment Variable
+
+Create a .env file:
+
+OPENAI_API_KEY=your_api_key_here
+
+4️⃣ (Optional) Run LLaMA Locally via Ollama
+
+Install Ollama and pull a model:
+
+ollama pull llama3.2:1b
+
+
+Make sure Ollama server is running:
+
+ollama serve
+
+5️⃣ Launch the App
+python src/main.py
+
+
+Open the local Gradio URL in your browser.
